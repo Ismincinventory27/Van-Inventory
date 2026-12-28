@@ -111,10 +111,40 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
  </div>
 </section>
 
-<script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCy790EzxfbSSU2jup0ywJTzC69IOTZzIw",
+ authDomain: "van-inventory-3dc9a.firebaseapp.com",
+ projectId: "van-inventory-3dc9a",
+ storageBucket: "van-inventory-3dc9a.firebasestorage.app",
+ messagingSenderId: "965379182165",
+ appId: "1:965379182165:web:9cf34730bba7813e880edc"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const stockRef = doc(db, 'van', 'stock');
+
 let parts = JSON.parse(localStorage.getItem('vanParts') || '[]');
+let synced = false;
+
+onSnapshot(stockRef, snap => {
+ if (snap.exists()){
+ parts = JSON.parse(snap.data().json || '[]');
+ localStorage.setItem('vanParts', JSON.stringify(parts));
+ } else if (parts.length){
+ setDoc(stockRef, { json: JSON.stringify(parts) });
+ }
+ synced = true;
+ renderParts();
+});
 let mode = 'out', cam = null, camOn = false, lastCode = '', lastTime = 0, pendingCode = '';
-function save(){ localStorage.setItem('vanParts', JSON.stringify(parts)); }
+function save(){
+ localStorage.setItem('vanParts', JSON.stringify(parts));
+ setDoc(stockRef, { json: JSON.stringify(parts) }).catch(() => {});
+}
 function uid(){ return 'VAN-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -284,6 +314,7 @@ function importData(e){
 function wipe(){
  if (confirm('Delete ALL parts? This cannot be undone.')){ parts = []; save(); renderParts(); }
 }
+Object.assign(window, { show, setMode, toggleCam, saveNew, addPart, adjust, editPart, removePart, renderParts, makeLabels, exportData, importData, wipe });
 renderParts();
 </script>
 </body>
