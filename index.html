@@ -42,6 +42,7 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
 .modebar button.in.on{background:var(--green);color:#000}
 .qrbox{background:#fff;padding:12px;border-radius:10px;display:inline-block}
 .label{display:inline-block;text-align:center;color:#000;font-weight:700;font-size:13px;margin:6px}
+@media print{body{background:#fff}h1,.tabs,.btn,input,#v-scan,#v-parts,#v-restock,.card .name,.card .sub,.card:last-child{display:none!important}#v-more,#v-more .card{display:block!important;background:#fff;border:0}#labels{display:block}.label{page-break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -93,6 +94,7 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
  <div class="name">QR labels for bins</div>
  <div class="sub">Make labels for parts without a barcode, then print this page.</div><br>
  <button class="btn" onclick="makeLabels()">Make labels</button>
+ <button class="btn alt" onclick="window.print()">Print labels</button>
  <div id="labels"></div>
  </div>
  <div class="card">
