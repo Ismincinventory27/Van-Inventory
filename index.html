@@ -215,6 +215,17 @@ function adjust(i, d){
  parts[i].qty = Math.max(0, parts[i].qty + d);
  save(); renderParts();
 }
+function editPart(i){
+ const p = parts[i];
+ const n = prompt('Part name:', p.name);
+ if (n === null) return;
+ const l = prompt('Low-stock number:', p.low);
+ if (l === null) return;
+ if (n.trim()) p.name = n.trim();
+ const lv = parseInt(l);
+ if (!isNaN(lv)) p.low = lv;
+ save(); renderParts();
+}
 function removePart(i){
  if (confirm('Delete ' + parts[i].name + '?')){ parts.splice(i, 1); save(); renderParts(); }
 }
@@ -230,6 +241,7 @@ function renderParts(){
  <button class="pm" onclick="adjust(${o.i},-1)">−</button>
  <div class="qty">${o.p.qty}</div>
  <button class="pm" onclick="adjust(${o.i},1)">+</button>
+ <button class="btn alt small" onclick="editPart(${o.i})">✎</button>
  <button class="btn alt small" onclick="removePart(${o.i})">✕</button>
  </div></div>`).join('') || '<div class="sub">No parts yet.</div>';
 }
