@@ -287,8 +287,28 @@ function renderRestock(){
 }
 
 function printOne(i){
- makeLabels([parts[i]]);
- window.print();
+ const p = parts[i];
+ const qr = qrcode(0, 'M'); qr.addData(p.code); qr.make();
+ const c = document.createElement('canvas'); c.width = 720; c.height = 330;
+ const x = c.getContext('2d');
+ x.fillStyle = '#fff'; x.fillRect(0, 0, 720, 330);
+ x.fillStyle = '#000';
+ const n = qr.getModuleCount(), s = Math.floor(270 / n), top = (330 - n * s) / 2;
+ for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) x.fillRect(30 + k * s, top + r * s, s, s);
+ x.font = 'bold 44px sans-serif';
+ let line = '', y = 110;
+ p.name.split(' ').forEach(w => {
+  if (line && x.measureText(line + ' ' + w).width > 360){ x.fillText(line, 330, y, 360); line = w; y += 54; }
+  else line = line ? line + ' ' + w : w;
+ });
+ x.fillText(line, 330, y, 360);
+ const bytes = Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
+ const file = new File([bytes], 'label.png', { type: 'image/png' });
+ if (navigator.canShare && navigator.canShare({ files: [file] })){
+  navigator.share({ files: [file] }).catch(() => {});
+ } else {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'label.png'; a.click();
+ }
 }
 function makeLabels(list){
  const box = document.getElementById('labels');
