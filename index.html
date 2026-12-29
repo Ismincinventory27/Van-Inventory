@@ -63,6 +63,7 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
  <button class="out on" id="m-out" onclick="setMode('out')">Take OUT (−1)</button>
  <button class="in" id="m-in" onclick="setMode('in')">Add IN (+1)</button>
  </div>
+ <input id="scanqty" type="number" inputmode="numeric" min="1" placeholder="Type how many, then scan">
  <div id="scanmsg"></div>
  <div id="reader"></div>
  <button class="btn" id="camBtn" onclick="toggleCam()">Start camera</button>
@@ -203,12 +204,15 @@ function onScan(code){
  msg('Unknown code. Register it below.', 'warn');
  return;
  }
+ const amt = parseInt(document.getElementById('scanqty').value);
+ if (!amt || amt < 1){ msg('Type how many first, then scan.', 'warn'); beep(); return; }
  if (mode === 'out'){
- if (p.qty <= 0){ msg(esc(p.name) + ' is already at 0!', 'warn'); beep(); return; }
- p.qty -= 1;
- } else { p.qty += 1; }
+ if (p.qty < amt){ msg('Only ' + p.qty + ' of ' + esc(p.name) + ' left. You asked for ' + amt + '.', 'warn'); beep(); return; }
+ p.qty -= amt;
+ } else { p.qty += amt; }
+ document.getElementById('scanqty').value = '';
  save(); beep();
- let text = (mode === 'out' ? '− ' : '+ ') + esc(p.name) + ' → ' + p.qty + ' left';
+ let text = (mode === 'out' ? '− ' : '+ ') + amt + ' ' + esc(p.name) + ' → ' + p.qty + ' left';
  if (p.qty <= p.low) text += ' (LOW)';
  msg(text, p.qty <= p.low ? 'warn' : 'ok');
 }
