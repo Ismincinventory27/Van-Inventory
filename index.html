@@ -37,9 +37,13 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
 .warn{background:#3a2a05;color:var(--accent)}
 .hide{display:none}
 .modebar{display:flex;gap:8px;margin-bottom:10px}
-.modebar button{flex:1;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--line);color:var(--text)}
-.modebar button.out.on{background:var(--red);color:#fff}
-.modebar button.in.on{background:var(--green);color:#000}
+.mbox{flex:1;padding:12px;border-radius:14px;background:var(--line);color:var(--text);text-align:center}
+.mbox .mt{font-size:17px;font-weight:700;margin-bottom:8px}
+.mstep{display:flex;align-items:center;justify-content:center;gap:12px}
+.mstep button{width:48px;height:48px;border-radius:12px;border:0;background:rgba(0,0,0,.28);color:inherit;font-size:28px;font-weight:700}
+.mstep span{font-size:32px;font-weight:800;min-width:44px}
+.mbox.out.on{background:var(--red);color:#fff}
+.mbox.in.on{background:var(--green);color:#000}
 .qrbox{background:#fff;padding:12px;border-radius:10px;display:inline-block}
 .label{display:inline-flex;align-items:center;gap:8px;color:#000;background:#fff;font-weight:700;font-size:13px;margin:6px;padding:6px;border-radius:6px}
 .label .qrbox{padding:2px;border-radius:0}
@@ -60,10 +64,15 @@ input,select{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1p
 
 <section id="v-scan">
  <div class="modebar">
- <button class="out on" id="m-out" onclick="setMode('out')">Take OUT (−1)</button>
- <button class="in" id="m-in" onclick="setMode('in')">Add IN (+1)</button>
+ <div class="mbox out on" id="m-out" onclick="setMode('out')">
+ <div class="mt">Take OUT</div>
+ <div class="mstep"><button onclick="step('out',-1,event)">−</button><span id="q-out">0</span><button onclick="step('out',1,event)">+</button></div>
  </div>
- <input id="scanqty" type="number" inputmode="numeric" min="1" placeholder="Type how many, then scan">
+ <div class="mbox in" id="m-in" onclick="setMode('in')">
+ <div class="mt">Add IN</div>
+ <div class="mstep"><button onclick="step('in',-1,event)">−</button><span id="q-in">0</span><button onclick="step('in',1,event)">+</button></div>
+ </div>
+ </div>
  <div id="scanmsg"></div>
  <div id="reader"></div>
  <button class="btn" id="camBtn" onclick="toggleCam()">Start camera</button>
@@ -158,6 +167,13 @@ function show(v){
  if (v === 'parts') renderParts();
  if (v === 'restock') renderRestock();
 }
+const qtys = { out: 0, in: 0 };
+function step(m, d, e){
+ if (e) e.stopPropagation();
+ qtys[m] = Math.max(0, qtys[m] + d);
+ document.getElementById('q-' + m).textContent = qtys[m];
+ setMode(m);
+}
 function setMode(m){
  mode = m;
  document.getElementById('m-out').classList.toggle('on', m === 'out');
@@ -204,13 +220,13 @@ function onScan(code){
  msg('Unknown code. Register it below.', 'warn');
  return;
  }
- const amt = parseInt(document.getElementById('scanqty').value);
- if (!amt || amt < 1){ msg('Type how many first, then scan.', 'warn'); beep(); return; }
+ const amt = qtys[mode];
+ if (!amt || amt < 1){ msg('Set how many with the plus on the ' + (mode === 'out' ? 'Take OUT' : 'Add IN') + ' button, then scan.', 'warn'); beep(); return; }
  if (mode === 'out'){
  if (p.qty < amt){ msg('Only ' + p.qty + ' of ' + esc(p.name) + ' left. You asked for ' + amt + '.', 'warn'); beep(); return; }
  p.qty -= amt;
  } else { p.qty += amt; }
- document.getElementById('scanqty').value = '';
+ qtys[mode] = 0; document.getElementById('q-' + mode).textContent = 0;
  save(); beep();
  let text = (mode === 'out' ? '− ' : '+ ') + amt + ' ' + esc(p.name) + ' → ' + p.qty + ' left';
  if (p.qty <= p.low) text += ' (LOW)';
@@ -343,7 +359,7 @@ function importData(e){
 function wipe(){
  if (confirm('Delete ALL parts? This cannot be undone.')){ parts = []; save(); renderParts(); }
 }
-Object.assign(window, { show, setMode, toggleCam, saveNew, addPart, adjust, editPart, removePart, renderParts, printOne, makeLabels, exportData, importData, wipe });
+Object.assign(window, { show, step, setMode, toggleCam, saveNew, addPart, adjust, editPart, removePart, renderParts, printOne, makeLabels, exportData, importData, wipe });
 renderParts();
 </script>
 </body>
