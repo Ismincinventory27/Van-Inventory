@@ -271,6 +271,7 @@ function renderParts(){
  <button class="pm" onclick="adjust(${o.i},-1)">−</button>
  <div class="qty">${o.p.qty}</div>
  <button class="pm" onclick="adjust(${o.i},1)">+</button>
+ <button class="btn alt small" onclick="printOne(${o.i})">🖨</button>
  <button class="btn alt small" onclick="editPart(${o.i})">✎</button>
  <button class="btn alt small" onclick="removePart(${o.i})">✕</button>
  </div></div>`).join('') || '<div class="sub">No parts yet.</div>';
@@ -285,10 +286,14 @@ function renderRestock(){
  ).join('') || '<div class="msg ok">Nothing low. You are stocked up.</div>';
 }
 
-function makeLabels(){
+function printOne(i){
+ makeLabels([parts[i]]);
+ window.print();
+}
+function makeLabels(list){
  const box = document.getElementById('labels');
  box.innerHTML = '';
- parts.filter(p => p.code.startsWith('VAN-')).forEach(p => {
+ (list || parts.filter(p => p.code.startsWith('VAN-'))).forEach(p => {
  const qr = qrcode(0, 'M'); qr.addData(p.code); qr.make();
  const d = document.createElement('div'); d.className = 'label';
  d.innerHTML = '<div class="qrbox">' + qr.createSvgTag(4) + '</div><div class="lname">' + esc(p.name) + '</div>';
@@ -314,7 +319,7 @@ function importData(e){
 function wipe(){
  if (confirm('Delete ALL parts? This cannot be undone.')){ parts = []; save(); renderParts(); }
 }
-Object.assign(window, { show, setMode, toggleCam, saveNew, addPart, adjust, editPart, removePart, renderParts, makeLabels, exportData, importData, wipe });
+Object.assign(window, { show, setMode, toggleCam, saveNew, addPart, adjust, editPart, removePart, renderParts, printOne, makeLabels, exportData, importData, wipe });
 renderParts();
 </script>
 </body>
